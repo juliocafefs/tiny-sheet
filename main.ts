@@ -6,29 +6,29 @@ const iE=v=>v?.e!==undefined;
 const fin=x=>isFinite(x)?x:EU;
 const TR=/\s*(?:(\d+(?:\.\d+)?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?\d+(?::\$?[A-Z]\$?\d+)?)(?![\w.(])|([A-Za-z_][\w.]*)|(<>|<=|>=|[-+*/^&=<>%(),]))/g;
 function parse(s){
-const ts=[...s.matchAll(TR)],S=[],G=[];let i=0;
+const ts=[...s.matchAll(TR)],D=[];let i=0;
 const isO=v=>ts[i]?.[5]===v;
 const bin=(nx,ops)=>()=>{let a=nx();while(ts[i]&&ops.includes(ts[i][5]))a=[0,ts[i++][5],a,nx()];return a;};
 function prim(){
 const t=ts[i++];
 if(t[1])return[1,+t[1]];
 if(t[2])return[1,t[2].slice(1,-1).replaceAll('""','"')];
-if(t[3]){const[p,q=p]=t[3].replaceAll('$','').split(':').map(s=>[s.charCodeAt(0)-64,+s.slice(1)]);const r=[Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])];const n=[p===q?2:3,r];return(p===q?S:G).push(n),n;}
+if(t[3]){const[p,q=p]=t[3].replaceAll('$','').split(':').map(s=>[s.charCodeAt(0)-64,+s.slice(1)]);const r=[Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])];const n=[p===q?2:3,r];return D.push([r,p===q]),n;}
 if(t[4]){const w=t[4].toUpperCase();if(isO('(')){i++;const a=[];if(!isO(')'))do a.push(cmp());while(isO(',')?++i:0);i++;return[4,w,a];}return w==='TRUE'||w==='FALSE'?[1,w==='TRUE']:[4,w];}
 const e=cmp();return i++,e;}
 function un(){let a=isO('-')||isO('+')?[6,ts[i++][5],un()]:prim();while(isO('%'))a=[6,'%',a,i++];return a;}
 const cmp=bin(bin(bin(bin(bin(un,'^'),'*/'),'+-'),'&'),'= < > <= >= <>');
-return[cmp(),S,G];}
+return[cmp(),D];}
 function W(text){
 const M={},fs=[];
 for(const line of text.split('\n')){
 if(!line)continue;
 const[ref,ct]=line.split('\t');
 const x={ref,c:ref.charCodeAt(0)-64,r:+ref.slice(1)};
-if(ct[0]==='='){[x.ast,x.s,x.g]=parse(ct.slice(1));fs.push(x);}else x.v=ct[0]==="'"?ct.slice(1):ct==='TRUE'?true:ct==='FALSE'?false:/^-?\d+(\.\d+)?$/.test(ct)?+ct:ct;
+if(ct[0]==='='){[x.ast,x.p]=parse(ct.slice(1));fs.push(x);}else x.v=ct[0]==="'"?ct.slice(1):ct==='TRUE'?true:ct==='FALSE'?false:/^-?\d+(\.\d+)?$/.test(ct)?+ct:ct;
 M[x.r*32+x.c]=x;}
-for(const f of fs){const out=new Set();for(const[,q]of f.s){const t=M[q[1]*32+q[0]];if(t&&t.ast)out.add(t);}for(const[,[c1,r1,c2,r2]]of f.g)for(const t of fs)if(t.c>=c1&&t.c<=c2&&t.r>=r1&&t.r<=r2)out.add(t);f.d=[...out];}
-for(const f of fs){const seen=new Set(),st=[...f.d];for(let i=0;i<st.length;i++){const w=st[i];if(w===f){f.k=1;break;}if(!seen.has(w)){seen.add(w);st.push(...w.d);}}}
+for(const f of fs){const out=new Set();for(const[r,s1]of f.p){if(s1){const t=M[r[1]*32+r[0]];if(t&&t.ast)out.add(t);}else for(const t of fs)if(t.c>=r[0]&&t.c<=r[2]&&t.r>=r[1]&&t.r<=r[3])out.add(t);}f.d=[...out];}
+for(const f of fs){const seen=new Set(),st=[...f.d];for(const w of st){if(w===f){f.k=1;break;}if(!seen.has(w)){seen.add(w);st.push(...w.d);}}}
 const V=(c,r)=>{const x=M[r*32+c];return!x?null:!x.ast?x.v:x.k?E('C'):x.v??=ev(x.ast)??0;};
 const NR=/^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(%?)\s*$/;
 const N=v=>typeof v==='number'?v:v===null?0:iE(v)?v:typeof v==='boolean'?+v:(m=>m===null?EV:m[2]?+m[1]/100:+m[1])(NR.exec(v));
@@ -52,7 +52,7 @@ const q=rc(a[1]);if(!q)return EV;
 if(m){let t=1;if(a.length===3){t=gi(a,2);if(iE(t))return t;t=Math.sign(t);}if(q[1]!==q[3]&&q[0]!==q[2])return EA;const k=lk(v,q,t);return k<0?EA:k+1;}
 const col=gi(a,2);if(iE(col))return col;
 const ap=a.length<4?true:B(ev(a[3]));if(iE(ap))return ap;
-if(col<1)return EV;if(col>q[2]-q[0]+1)return E('R');
+if(col<1||col>q[2]-q[0]+1)return col<1?EV:E('R');
 const k=lk(v,[q[0],q[1],q[0],q[3]],ap?1:0);
 return k<0?EA:V(q[0]+col-1,q[1]+k);};
 const F={
